@@ -99,6 +99,15 @@ def init_db():
         )
     """)
     
+    # Таблиця Gallery
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS gallery (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            image TEXT NOT NULL,
+            title TEXT NOT NULL
+        )
+    """)
+    
     # Seed data (якщо таблиці порожні)
     cursor.execute("SELECT COUNT(*) FROM users")
     if cursor.fetchone()[0] == 0:
@@ -135,6 +144,19 @@ def init_db():
             VALUES (?, ?, ?, ?, ?)
         """, initial_news)
 
+    cursor.execute("SELECT COUNT(*) FROM gallery")
+    if cursor.fetchone()[0] == 0:
+        initial_gallery = [
+            ("https://geekach.com.ua/content/uploads/images/nastolnaya-igra%281%29.jpg", "Турнір з Catan 2025"),
+            ("https://geekach.com.ua/content/uploads/images/nastolnaya-igra%281%29.jpg", "Розпаковка Gloomhaven"),
+            ("https://geekach.com.ua/content/uploads/images/nastolnaya-igra%281%29.jpg", "Вечірка з Вибуховими кошенятами"),
+            ("https://geekach.com.ua/content/uploads/images/nastolnaya-igra%281%29.jpg", "Клуб любителів Ticket to Ride")
+        ]
+        cursor.executemany("""
+            INSERT INTO gallery (image, title)
+            VALUES (?, ?)
+        """, initial_gallery)
+
     conn.commit()
     conn.close()
 
@@ -161,6 +183,29 @@ class ProductCreate(BaseModel):
     rating: float = 0.0
     players: str = ""
     playTime: str = ""
+
+class CartItem(BaseModel):
+    id: int
+    qty: int
+
+class NewsCreate(BaseModel):
+    title: str
+    date: str
+    status: str
+    summary: str
+    content: str
+
+class GalleryCreate(BaseModel):
+    title: str
+    image: str
+
+class UserUpdate(BaseModel):
+    name: str
+    email: str
+
+class UserPasswordUpdate(BaseModel):
+    old_password: str
+    new_password: str
 
 # ── Застосунок ──────────────────────────────────────────────────────────
 app = FastAPI(title="ЛР №4 — DiceHaven API")
@@ -221,6 +266,28 @@ def login(user: UserLogin, db=Depends(get_db)):
 def get_me(user=Depends(get_current_user)):
     return user
 
+@app.put("/api/users/me")
+def update_me(user_update: UserUpdate, user=Depends(get_current_user), db=Depends(get_db)):
+    cursor = db.cursor()
+    cursor.execute("UPDATE users SET name=?, email=? WHERE id=?", (user_update.name, user_update.email, user["id"]))
+    db.commit()
+    # We don't issue a new token here for simplicity, but in a real app we should
+    return {"message": "Profile updated"}
+
+@app.put("/api/users/me/password")
+def update_password(pw_update: UserPasswordUpdate, user=Depends(get_current_user), db=Depends(get_db)):
+    cursor = db.cursor()
+    cursor.execute("SELECT password FROM users WHERE id=?", (user["id"],))
+    db_user = cursor.fetchone()
+    
+    if not verify_password(pw_update.old_password, db_user["password"]):
+        raise HTTPException(status_code=400, detail="Невірний старий пароль")
+        
+    hashed_pass = get_password_hash(pw_update.new_password)
+    cursor.execute("UPDATE users SET password=? WHERE id=?", (hashed_pass, user["id"]))
+    db.commit()
+    return {"message": "Password updated"}
+
 # ── Роути: Товари (Products) ────────────────────────────────────────────
 @app.get("/api/products")
 def get_products(db=Depends(get_db)):
@@ -261,14 +328,14 @@ def delete_product(product_id: int, admin=Depends(require_admin), db=Depends(get
 
 # ── Роути: Замовлення (Orders) ──────────────────────────────────────────
 @app.post("/api/orders")
-def create_order(cart_items: list, user=Depends(get_current_user), db=Depends(get_db)):
+def create_order(cart_items: List[CartItem], user=Depends(get_current_user), db=Depends(get_db)):
     # Тут логіка обробки кошика. Збільшуємо popularity товарів
     cursor = db.cursor()
     total = 0
     for item in cart_items:
         # Для простоти item має містити product_id і qty
-        pid = item.get("id")
-        qty = item.get("qty", 1)
+        pid = item.id
+        qty = item.qty
         
         cursor.execute("SELECT price FROM products WHERE id=?", (pid,))
         row = cursor.fetchone()
@@ -293,6 +360,55 @@ def get_news(db=Depends(get_db)):
     cursor = db.cursor()
     cursor.execute("SELECT * FROM news ORDER BY date DESC")
     return [dict(row) for row in cursor.fetchall()]
+
+@app.post("/api/news")
+def create_news(news: NewsCreate, admin=Depends(require_admin), db=Depends(get_db)):
+    cursor = db.cursor()
+    cursor.execute("""
+        INSERT INTO news (title, date, status, summary, content)
+        VALUES (?, ?, ?, ?, ?)
+    """, (news.title, news.date, news.status, news.summary, news.content))
+    db.commit()
+    return {"message": "News created"}
+
+@app.put("/api/news/{news_id}")
+def update_news(news_id: int, news: NewsCreate, admin=Depends(require_admin), db=Depends(get_db)):
+    cursor = db.cursor()
+    cursor.execute("""
+        UPDATE news 
+        SET title=?, date=?, status=?, summary=?, content=?
+        WHERE id=?
+    """, (news.title, news.date, news.status, news.summary, news.content, news_id))
+    db.commit()
+    return {"message": "News updated"}
+
+@app.delete("/api/news/{news_id}")
+def delete_news(news_id: int, admin=Depends(require_admin), db=Depends(get_db)):
+    cursor = db.cursor()
+    cursor.execute("DELETE FROM news WHERE id=?", (news_id,))
+    db.commit()
+    return {"message": "News deleted"}
+
+# ── Роути: Галерея (Gallery) ────────────────────────────────────────────
+@app.get("/api/gallery")
+def get_gallery(db=Depends(get_db)):
+    cursor = db.cursor()
+    cursor.execute("SELECT * FROM gallery")
+    return [dict(row) for row in cursor.fetchall()]
+
+@app.post("/api/gallery")
+def create_gallery(item: GalleryCreate, admin=Depends(require_admin), db=Depends(get_db)):
+    cursor = db.cursor()
+    cursor.execute("INSERT INTO gallery (title, image) VALUES (?, ?)", (item.title, item.image))
+    db.commit()
+    return {"message": "Gallery item created"}
+
+@app.delete("/api/gallery/{item_id}")
+def delete_gallery(item_id: int, admin=Depends(require_admin), db=Depends(get_db)):
+    cursor = db.cursor()
+    cursor.execute("DELETE FROM gallery WHERE id=?", (item_id,))
+    db.commit()
+    return {"message": "Gallery item deleted"}
 
 # ── Статичні файли (фронтенд) ───────────────────────────────────────────
 app.mount("/", StaticFiles(directory=BASE_DIR, html=True), name="static")

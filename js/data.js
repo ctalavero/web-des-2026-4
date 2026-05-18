@@ -42,9 +42,13 @@ export const CAROUSEL_SLIDES = [
     }
 ];
 
-export const GALLERY_ITEMS = [
-    { id: 1, image: "https://geekach.com.ua/content/uploads/images/nastolnaya-igra%281%29.jpg", title: "Турнір з Catan 2025" },
-    { id: 2, image: "https://geekach.com.ua/content/uploads/images/nastolnaya-igra%281%29.jpg", title: "Розпаковка Gloomhaven" },
-    { id: 3, image: "https://geekach.com.ua/content/uploads/images/nastolnaya-igra%281%29.jpg", title: "Вечірка з Вибуховими кошенятами" },
-    { id: 4, image: "https://geekach.com.ua/content/uploads/images/nastolnaya-igra%281%29.jpg", title: "Клуб любителів Ticket to Ride" }
-];
+export const fetchGallery = async () => {
+    try {
+        const res = await fetch('/api/gallery');
+        if (!res.ok) throw new Error('Помилка завантаження галереї');
+        return await res.json();
+    } catch (e) {
+        console.error(e);
+        return [];
+    }
+};

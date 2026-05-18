@@ -13,8 +13,97 @@ const emptyMsgEl = document.getElementById('catalog-empty');
 const filterBtns = document.querySelectorAll('.filter-btn');
 const sortSelect = document.getElementById('sort-select');
 
+// Модалка
+const prodModal = document.getElementById('product-modal');
+const prodForm = document.getElementById('product-form');
+const prodModalClose = document.getElementById('product-modal-close');
+const prodModalTitle = document.getElementById('product-modal-title');
+
 let state = {
     category: 'all', search: '', sortBy: 'name-asc', priceMin: 0, priceMax: Infinity
+};
+
+const openProdModal = (product = null) => {
+    prodModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    prodForm.reset();
+    if (product) {
+        prodModalTitle.textContent = 'Редагувати гру';
+        document.getElementById('prod-id').value = product.id;
+        document.getElementById('prod-name').value = product.name;
+        document.getElementById('prod-type').value = product.type;
+        document.getElementById('prod-price').value = product.price;
+        document.getElementById('prod-desc').value = product.description;
+        document.getElementById('prod-img').value = product.image;
+    } else {
+        prodModalTitle.textContent = 'Додати гру';
+        document.getElementById('prod-id').value = '';
+    }
+};
+
+const closeProdModal = () => {
+    prodModal.hidden = true;
+    document.body.style.overflow = '';
+};
+
+if(prodModalClose) prodModalClose.addEventListener('click', closeProdModal);
+
+if(prodForm) {
+    prodForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('prod-id').value;
+        const payload = {
+            name: document.getElementById('prod-name').value,
+            type: document.getElementById('prod-type').value,
+            price: parseInt(document.getElementById('prod-price').value, 10),
+            description: document.getElementById('prod-desc').value,
+            image: document.getElementById('prod-img').value,
+            tags: "",
+            rating: 5.0,
+            players: "2-4",
+            playTime: "30-60 хв"
+        };
+
+        const token = localStorage.getItem('token');
+        const url = id ? `/api/products/${id}` : '/api/products';
+        const method = id ? 'PUT' : 'POST';
+
+        try {
+            const res = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+                closeProdModal();
+                loadProducts(); // Перезавантажити список
+            } else alert('Помилка збереження товару');
+        } catch (err) {
+            console.error(err);
+        }
+    });
+}
+
+// Глобальна функція для видалення
+window.deleteProduct = async (id) => {
+    if (!confirm('Ви впевнені, що хочете видалити цей товар?')) return;
+    const token = localStorage.getItem('token');
+    try {
+        const res = await fetch(`/api/products/${id}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) loadProducts();
+        else alert('Помилка видалення товару');
+    } catch (err) {
+        console.error(err);
+    }
+};
+
+// Відкриття редагування
+window.editProduct = (id) => {
+    const product = PRODUCTS.find(p => p.id === id);
+    if (product) openProdModal(product);
 };
 
 const renderProducts = (productsToRender) => {
@@ -30,7 +119,6 @@ const renderProducts = (productsToRender) => {
     
     const fragment = document.createDocumentFragment();
 
-    // Якщо Адмін — додаємо картку "Створити товар"
     if (currentUser?.role === 'admin') {
         const addCard = document.createElement('article');
         addCard.className = 'product-card add-new-card';
@@ -44,9 +132,7 @@ const renderProducts = (productsToRender) => {
                 <h3>Додати гру</h3>
             </div>
         `;
-        addCard.addEventListener('click', () => {
-            alert('Тут відкриється модалка додавання нового товару (Admin).');
-        });
+        addCard.addEventListener('click', () => openProdModal());
         fragment.appendChild(addCard);
     }
 
@@ -66,7 +152,6 @@ const renderProducts = (productsToRender) => {
         
         let priceHtml = '';
         if (p.oldPrice && p.oldPrice > p.price) {
-            const discountPercent = Math.round((1 - p.price / p.oldPrice) * 100);
             priceHtml = `
                 <div class="product-card__price-old">${p.oldPrice} ₴</div>
                 <div class="product-card__price">${p.price} ₴</div>
@@ -85,18 +170,15 @@ const renderProducts = (productsToRender) => {
             return stars;
         };
 
-        // Адмін-кнопки
         let adminBtns = '';
         if (currentUser?.role === 'admin') {
             adminBtns = `
                 <div class="admin-actions" style="margin-top:0.5rem; display:flex; gap:0.5rem;">
-                    <button class="btn btn--sm btn--ghost" onclick="alert('Редагування ${p.id}')">✏️ Ред</button>
-                    <button class="btn btn--sm" style="background:var(--error);" onclick="alert('Видалення ${p.id}')">🗑️ Видалити</button>
+                    <button class="btn btn--sm btn--ghost" onclick="window.editProduct(${p.id})">✏️ Ред</button>
+                    <button class="btn btn--sm" style="background:var(--error);" onclick="window.deleteProduct(${p.id})">🗑️ Видалити</button>
                 </div>
             `;
         }
-
-        const tagsArray = Array.isArray(p.tags) ? p.tags : (p.tags ? p.tags.split(',') : []);
 
         article.innerHTML = `
             <div class="product-card__image-wrapper">
@@ -197,7 +279,6 @@ document.addEventListener('searchProducts', (e) => {
     applyFiltersAndRender();
 });
 
-// Слухаємо зміну авторизації для перемальовування (admin кнопки)
 document.addEventListener('authStateChanged', (e) => {
     currentUser = e.detail.user;
     applyFiltersAndRender();
@@ -205,5 +286,4 @@ document.addEventListener('authStateChanged', (e) => {
 
 document.addEventListener('DOMContentLoaded', loadProducts);
 
-// Експортуємо PRODUCTS для cart.js
 export const getProducts = () => PRODUCTS;

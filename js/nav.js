@@ -57,13 +57,7 @@ const checkAuth = async () => {
 const setAuthState = (user) => {
     authBtn.innerHTML = `👤 Профіль (${user.name})`;
     authBtn.onclick = () => {
-        // У майбутньому тут відкриватиметься особистий кабінет
-        if(confirm('Вийти з акаунту?')) {
-            localStorage.removeItem('token');
-            currentUser = null;
-            setUnauthState();
-            location.reload();
-        }
+        window.location.href = 'profile.html';
     };
     // Dispatch подію для інших скриптів
     document.dispatchEvent(new CustomEvent('authStateChanged', { detail: { user } }));

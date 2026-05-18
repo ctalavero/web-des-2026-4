@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Особистий кабінет | DiceHaven</title>
+    <!-- Шрифти -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <!-- Стилі -->
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .profile-container {
+            max-width: 1200px;
+            margin: 6rem auto 2rem;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+        }
+        @media (max-width: 768px) {
+            .profile-container { grid-template-columns: 1fr; }
+        }
+        .profile-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+        }
+        .profile-card h2 { margin-bottom: 1.5rem; color: var(--accent); }
+        .order-item {
+            background: var(--bg-alt);
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--accent);
+        }
+        .order-item header { display: flex; justify-content: space-between; margin-bottom: 0.5rem; }
+        .order-item span.status { color: var(--warning); font-size: 0.9rem; }
+    </style>
+</head>
+<body class="theme-dark">
+    <!-- НАВІГАЦІЯ -->
+    <header class="topbar" id="topbar">
+        <div class="topbar__container container">
+            <a href="index.html" class="topbar__logo">DiceHaven</a>
+            <nav class="topbar__nav">
+                <a href="index.html" class="topbar__nav-link">Повернутись до магазину</a>
+            </nav>
+            <div class="topbar__actions">
+                <button class="btn btn--primary" id="logout-btn">Вийти з акаунту</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="profile-container">
+        <!-- Ліва колонка: Налаштування -->
+        <aside>
+            <div class="profile-card" style="margin-bottom: 2rem;">
+                <h2>Особисті дані</h2>
+                <form id="profile-form">
+                    <div class="form-alert form-alert--success" id="profile-success" hidden>Дані успішно оновлено!</div>
+                    <div class="form-field">
+                        <label class="form-field__label">Ім'я</label>
+                        <input type="text" id="prof-name" class="form-field__input" required>
+                    </div>
+                    <div class="form-field">
+                        <label class="form-field__label">Логін (Email)</label>
+                        <input type="text" id="prof-email" class="form-field__input" required>
+                    </div>
+                    <button type="submit" class="btn btn--primary">Зберегти зміни</button>
+                </form>
+            </div>
+
+            <div class="profile-card">
+                <h2>Зміна паролю</h2>
+                <form id="password-form">
+                    <div class="form-alert form-alert--success" id="password-success" hidden>Пароль успішно змінено!</div>
+                    <div class="form-alert form-alert--error" id="password-error" hidden></div>
+                    <div class="form-field">
+                        <label class="form-field__label">Старий пароль</label>
+                        <input type="password" id="prof-old-pass" class="form-field__input" required>
+                    </div>
+                    <div class="form-field">
+                        <label class="form-field__label">Новий пароль</label>
+                        <input type="password" id="prof-new-pass" class="form-field__input" required minlength="8">
+                    </div>
+                    <button type="submit" class="btn btn--outline">Оновити пароль</button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Права колонка: Історія замовлень -->
+        <section class="profile-card">
+            <h2>Історія замовлень</h2>
+            <div id="orders-list">
+                <p>Завантаження...</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- СКРИПТИ -->
+    <script type="module" src="js/profile.js"></script>
+</body>
+</html>

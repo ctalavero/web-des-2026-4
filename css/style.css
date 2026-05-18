@@ -145,6 +145,8 @@ a { text-decoration: none; color: inherit; }
     font-size: 0.95rem;
     outline: none;
     transition: border-color var(--transition), box-shadow var(--transition);
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .form-field__input:focus {
@@ -386,6 +388,10 @@ a { text-decoration: none; color: inherit; }
     max-width: 400px;
     position: relative;
     box-shadow: 0 10px 40px rgba(0,0,0,0.5), 0 0 0 1px var(--accent-glow);
+}
+
+.modal--lg {
+    max-width: 550px;
 }
 
 .modal__close {
@@ -939,6 +945,9 @@ a { text-decoration: none; color: inherit; }
     font-weight: 700;
     margin-bottom: 2rem;
     color: var(--accent-light);
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    hyphens: auto;
 }
 .news-full__content {
     font-size: 1.1rem;
