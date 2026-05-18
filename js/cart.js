@@ -38,9 +38,36 @@ const closeCart = () => {
     document.body.style.overflow = '';
 };
 
+// Відкриття при кліку
 cartBtn.addEventListener('click', openCart);
 cartClose.addEventListener('click', closeCart);
 cartOverlay.addEventListener('click', closeCart);
+
+// ========== Drag and Drop (Lab3) ==========
+cartBtn.addEventListener('dragover', (e) => {
+    e.preventDefault(); // Дозволяє скидання
+    e.dataTransfer.dropEffect = 'copy';
+    cartBtn.classList.add('drag-over');
+});
+
+cartBtn.addEventListener('dragleave', () => {
+    cartBtn.classList.remove('drag-over');
+});
+
+cartBtn.addEventListener('drop', (e) => {
+    e.preventDefault();
+    cartBtn.classList.remove('drag-over');
+    const productId = parseInt(e.dataTransfer.getData('text/plain'), 10);
+    if (!isNaN(productId)) {
+        addToCart(productId);
+        
+        // Візуальний зворотний зв'язок (анімація бейджа)
+        cartBadge.style.transform = 'scale(1.5)';
+        setTimeout(() => cartBadge.style.transform = 'scale(1)', 200);
+    }
+});
+
+// Закриття клавішею Escape
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !cartDrawer.getAttribute('aria-hidden') === 'true') {
         closeCart();

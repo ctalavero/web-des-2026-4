@@ -53,8 +53,20 @@ const renderProducts = (productsToRender) => {
     productsToRender.forEach(p => {
         const article = document.createElement('article');
         article.className = 'product-card';
+        article.draggable = true; // Дозволяємо перетягування (Lab3)
         // Анімація появи
         article.style.animation = 'slideDown 0.4s ease-out forwards';
+        
+        // Обробник Drag Start (Lab3)
+        article.addEventListener('dragstart', (e) => {
+            e.dataTransfer.setData('text/plain', p.id);
+            e.dataTransfer.effectAllowed = 'copy';
+            setTimeout(() => article.classList.add('dragging'), 0);
+        });
+
+        article.addEventListener('dragend', () => {
+            article.classList.remove('dragging');
+        });
         
         // Розрахунок знижки, якщо є стара ціна
         let priceHtml = '';
@@ -153,6 +165,9 @@ const applyFiltersAndRender = () => {
     });
 
     renderProducts(filtered);
+    
+    // Генеруємо кастомну подію для оновлення графіків (Lab3)
+    document.dispatchEvent(new CustomEvent('filtersChanged', { detail: { filtered } }));
 };
 
 // Обробники подій

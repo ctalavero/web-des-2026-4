@@ -13,6 +13,9 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
         rel="stylesheet"
     />
+    
+    <!-- Chart.js (Lab3) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <link rel="stylesheet" href="css/style.css" />
 </head>
@@ -234,6 +237,28 @@
             </div>
         </section>
 
+        <!-- СЕКЦІЯ: Аналітика (Lab3) -->
+        <section class="section section--dark" id="analytics" aria-labelledby="analytics-title">
+            <div class="section__container">
+                <div class="section__header">
+                    <h2 class="section__title" id="analytics-title">📊 Аналітика каталогу</h2>
+                    <p class="section__subtitle">Динамічні графіки на основі відфільтрованих товарів</p>
+                </div>
+                
+                <div class="analytics-layout">
+                    <div class="chart-tabs" role="tablist">
+                        <button class="chart-tab active" data-chart="pie" type="button" role="tab">Кругова (Категорії)</button>
+                        <button class="chart-tab" data-chart="bar" type="button" role="tab">Гістограма (Ціни)</button>
+                        <button class="chart-tab" data-chart="line" type="button" role="tab">Графік (Рейтинг)</button>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="myChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- СЕКЦІЯ 3: Новини (feat/news) -->
         <section class="section" id="news" aria-labelledby="news-title">
             <div class="section__container">
@@ -241,7 +266,19 @@
                     <h2 class="section__title" id="news-title">📰 Новини DiceHaven</h2>
                     <p class="section__subtitle">Слідкуйте за останніми оновленнями та акціями</p>
                 </div>
-                <div class="news-list" id="news-list" role="list"></div>
+                
+                <div class="news-layout" id="news-layout">
+                    <!-- Сайдбар із заголовками -->
+                    <aside class="news-sidebar">
+                        <ul class="news-headlines" id="news-headlines" role="tablist"></ul>
+                        <button class="btn btn--ghost btn--full" id="news-load-more" type="button" style="margin-top: 1rem;">Показати більше</button>
+                    </aside>
+                    
+                    <!-- Область читання новини (Desktop) -->
+                    <div class="news-content-area" id="news-content-area" role="tabpanel" aria-live="polite">
+                        <div class="news-placeholder">Виберіть новину зліва для читання</div>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -265,7 +302,7 @@
          FOOTER
     ============================================================ -->
     <footer class="page-footer">
-        <p>Лабораторна робота №2 · Филипчук Микола Миколайович · Група 211 · 2025/2026</p>
+        <p>Лабораторна робота №3 · Филипчук Микола Миколайович · Група 211 · 2025/2026</p>
         <p class="page-footer__sub">🎲 DiceHaven — Магазин настільних ігор</p>
     </footer>
 
@@ -327,6 +364,7 @@
     <script type="module" src="js/gallery.js"></script>
     <script type="module" src="js/promo.js"></script>
     <script type="module" src="js/scroll.js"></script>
+    <script type="module" src="js/charts.js"></script>
 
 </body>
 </html>
