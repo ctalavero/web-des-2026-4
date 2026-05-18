@@ -1,7 +1,7 @@
 // ========================================
-// news.js — Логіка секції новин (Master-Detail, Load More) Lab3
+// news.js — Логіка секції новин (API, Master-Detail) Lab4
 // ========================================
-import { NEWS_DATA } from './data.js';
+import { fetchNews } from './data.js';
 
 const newsHeadlinesEl = document.getElementById('news-headlines');
 const newsContentAreaEl = document.getElementById('news-content-area');
@@ -10,22 +10,17 @@ const loadMoreBtn = document.getElementById('news-load-more');
 let displayedCount = 0;
 const ITEMS_PER_PAGE = 4;
 let sortedNews = [];
+let currentUser = null;
 
-// Форматування дати і часу
 const formatDateTime = (dateString) => {
     const d = new Date(dateString);
-    const date = d.toLocaleDateString('uk-UA');
-    const time = d.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
-    return `${date} о ${time}`;
+    return `${d.toLocaleDateString('uk-UA')} о ${d.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })}`;
 };
 
 const renderNewsContent = (news) => {
     let statusHtml = '';
-    if (news.status === 'important') {
-        statusHtml = '<span class="news-item__status-label" style="color: var(--warning)">⚠️ ВАЖЛИВО</span>';
-    } else if (news.status === 'critical') {
-        statusHtml = '<span class="news-item__status-label" style="color: var(--error)">🚨 ДУЖЕ ВАЖЛИВО</span>';
-    }
+    if (news.status === 'important') statusHtml = '<span class="news-item__status-label" style="color: var(--warning)">⚠️ ВАЖЛИВО</span>';
+    else if (news.status === 'critical') statusHtml = '<span class="news-item__status-label" style="color: var(--error)">🚨 ДУЖЕ ВАЖЛИВО</span>';
 
     newsContentAreaEl.innerHTML = `
         <div class="news-full">
@@ -37,6 +32,12 @@ const renderNewsContent = (news) => {
             <div class="news-full__content">
                 ${news.content}
             </div>
+            ${currentUser?.role === 'admin' ? `
+                <div style="margin-top:2rem; padding-top:1rem; border-top:1px solid var(--border);">
+                    <button class="btn btn--sm" onclick="alert('Редагувати новину')">✏️ Редагувати</button>
+                    <button class="btn btn--sm" style="background:var(--error);" onclick="alert('Видалити новину')">🗑️ Видалити</button>
+                </div>
+            ` : ''}
         </div>
     `;
 };
@@ -49,14 +50,8 @@ const renderHeadlines = (itemsToAppend, isInitial = false) => {
     itemsToAppend.forEach((news, index) => {
         let statusClass = '';
         let iconHtml = '📰';
-        
-        if (news.status === 'important') {
-            statusClass = 'news-item--important';
-            iconHtml = '⚠️';
-        } else if (news.status === 'critical') {
-            statusClass = 'news-item--critical';
-            iconHtml = '<span class="pulse-icon">🚨</span>';
-        }
+        if (news.status === 'important') { statusClass = 'news-item--important'; iconHtml = '⚠️'; }
+        else if (news.status === 'critical') { statusClass = 'news-item--critical'; iconHtml = '<span class="pulse-icon">🚨</span>'; }
 
         const li = document.createElement('li');
         li.className = `news-item ${statusClass}`;
@@ -76,24 +71,19 @@ const renderHeadlines = (itemsToAppend, isInitial = false) => {
                 <div class="news-item__content">
                     <p>${news.content}</p>
                 </div>
+                ${currentUser?.role === 'admin' ? `<button class="btn btn--sm" style="margin-top:1rem;">Ред.</button>` : ''}
             </div>
         `;
 
         const header = li.querySelector('.news-item__header');
-        
         header.addEventListener('click', () => {
-            // Мобільна логіка (акордеон) - CSS ховає body на ПК
             const isExpanded = li.classList.contains('news-item--expanded');
-            
-            // Згортаємо всі інші на мобільному
             if (window.innerWidth <= 992) {
                 document.querySelectorAll('.news-item').forEach(item => {
                     item.classList.remove('news-item--expanded');
                     item.querySelector('.news-item__body').hidden = true;
                 });
             }
-
-            // Десктоп логіка (вибір активного)
             document.querySelectorAll('.news-item').forEach(item => item.classList.remove('active'));
             li.classList.add('active');
 
@@ -107,17 +97,7 @@ const renderHeadlines = (itemsToAppend, isInitial = false) => {
             }
         });
 
-        // Клавіатура
-        header.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                header.click();
-            }
-        });
-
         fragment.appendChild(li);
-
-        // Якщо це перше завантаження і перший елемент, робимо його активним на ПК
         if (isInitial && index === 0 && window.innerWidth > 992) {
             li.classList.add('active');
             renderNewsContent(news);
@@ -133,22 +113,25 @@ const loadMoreNews = () => {
         renderHeadlines(nextItems, displayedCount === 0);
         displayedCount += nextItems.length;
     }
-
     if (displayedCount >= sortedNews.length) {
         loadMoreBtn.hidden = true;
     }
 };
 
-const initNews = () => {
+const initNews = async () => {
     if (!newsHeadlinesEl) return;
-    
-    // Сортуємо новини хронологічно
-    sortedNews = [...NEWS_DATA].sort((a, b) => new Date(b.date) - new Date(a.date));
-    
-    // Перше завантаження
-    loadMoreNews();
-
+    try {
+        const rawNews = await fetchNews();
+        sortedNews = rawNews.sort((a, b) => new Date(b.date) - new Date(a.date));
+        loadMoreNews();
+    } catch(e) { console.error(e); }
     loadMoreBtn.addEventListener('click', loadMoreNews);
 };
+
+document.addEventListener('authStateChanged', (e) => {
+    currentUser = e.detail.user;
+    // Якби це був реальний додаток, ми б могли перемалювати новини
+    // Для лаби можна залишити як є або перезавантажити.
+});
 
 document.addEventListener('DOMContentLoaded', initNews);

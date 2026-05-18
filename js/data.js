@@ -1,7 +1,30 @@
 // ========================================
-// data.js — Дані для додатку (Масиви)
+// data.js — Отримання даних з API (Lab4)
 // ========================================
 
+export const fetchProducts = async () => {
+    try {
+        const res = await fetch('/api/products');
+        if (!res.ok) throw new Error('Помилка завантаження товарів');
+        return await res.json();
+    } catch (e) {
+        console.error(e);
+        return [];
+    }
+};
+
+export const fetchNews = async () => {
+    try {
+        const res = await fetch('/api/news');
+        if (!res.ok) throw new Error('Помилка завантаження новин');
+        return await res.json();
+    } catch (e) {
+        console.error(e);
+        return [];
+    }
+};
+
+// Збережемо статичну галерею і карусель для простоти, якщо вони не в БД
 export const CAROUSEL_SLIDES = [
     {
         id: 1,
@@ -16,248 +39,12 @@ export const CAROUSEL_SLIDES = [
         description: "Найкраща гра про птахів тепер у наявності. Чудовий арт та глибокий геймплей.",
         image: "",
         badge: "🆕 Новинка"
-    },
-    {
-        id: 3,
-        title: "Ідеально для вечірки",
-        description: "Купуй Codenames та отримуй Uno у подарунок! Зроби свої вихідні незабутніми.",
-        image: "",
-        badge: "🎁 Подарунок"
     }
 ];
 
-// Інші масиви (NEWS_DATA, PRODUCTS, GALLERY_ITEMS) будуть додані пізніше
-export const NEWS_DATA = [
-    {
-        id: 1,
-        title: "Графік роботи на свята",
-        date: "2026-05-18T10:30",
-        status: "normal",
-        summary: "Оновлений розклад роботи нашого магазину під час святкових днів.",
-        content: "Шановні клієнти! Повідомляємо, що з 20 по 22 травня наш магазин працюватиме за скороченим графіком: з 10:00 до 16:00. Відправка замовлень буде здійснюватись наступного робочого дня. Бажаємо гарних свят!"
-    },
-    {
-        id: 2,
-        title: "Відкриття турніру з Catan",
-        date: "2026-05-15T14:00",
-        status: "important",
-        summary: "Реєстрація на щорічний турнір відкрита. Головний приз — 5000 грн!",
-        content: "Запрошуємо всіх любителів стратегії Catan на наш щорічний турнір, який відбудеться 1 червня. Реєстрація вже відкрита на нашому сайті. Кількість місць обмежена (32 учасники). Внесок за участь — 200 грн. Переможець отримає сертифікат на 5000 грн на покупки в DiceHaven!"
-    },
-    {
-        id: 3,
-        title: "Затримка поставок з Європи",
-        date: "2026-05-10T09:15",
-        status: "critical",
-        summary: "Важлива інформація для тих, хто оформив передзамовлення на нові партії ігор.",
-        content: "Увага! Через логістичні проблеми на кордоні, очікується затримка поставок партій ігор з Європи (включаючи довгоочікуваний наклад Frosthaven). Орієнтовна затримка складає 1-2 тижні. Ми робимо все можливе, щоб прискорити процес, і вибачаємось за незручності."
-    },
-    {
-        id: 4,
-        title: "Новий локалізатор на ринку",
-        date: "2026-05-05T16:45",
-        status: "normal",
-        summary: "Раді повідомити про співпрацю з новим українським локалізатором настільних ігор.",
-        content: "DiceHaven розпочинає співпрацю з новим видавництвом 'Ігрокуб'. Вже наступного тижня на наші полиці надійдуть їхні перші локалізації: 'Таємниці лісу' та 'Космічні пірати'. Підтримуймо українське!"
-    },
-    {
-        id: 5,
-        title: "Огляд новинки: Нескінченна Зима",
-        date: "2026-05-01T11:20",
-        status: "normal",
-        summary: "Читайте наш новий огляд на хіт цього сезону — гру Endless Winter.",
-        content: "Сьогодні ми опублікували детальний огляд гри 'Нескінченна Зима'. Дізнайтеся про механіки виставлення робітників, створення колоди та чи варто додавати цю гру до своєї колекції. Посилання в нашому блозі!"
-    },
-    {
-        id: 6,
-        title: "Знижки на всі ігри для вечірок",
-        date: "2026-04-28T18:00",
-        status: "important",
-        summary: "Лише ці вихідні! До -30% на Alias, Codenames, Dixit та інші хіти.",
-        content: "Збираєте друзів на вихідні? Саме час поповнити запаси веселих ігор! З п'ятниці по неділю діють знижки до 30% на розділ 'Паті-ігри'. Не пропустіть шанс придбати подарунки для компанії."
-    },
-    {
-        id: 7,
-        title: "Технічні роботи на сайті",
-        date: "2026-04-25T23:00",
-        status: "critical",
-        summary: "Цієї ночі сайт буде недоступний протягом години.",
-        content: "У ніч з 25 на 26 квітня з 02:00 до 03:00 будуть проводитись планові технічні роботи з оновлення серверів. У цей час оформлення замовлень буде тимчасово недоступним. Просимо вибачення за незручності."
-    },
-    {
-        id: 8,
-        title: "Фотозвіт з минулої ігротеки",
-        date: "2026-04-20T12:30",
-        status: "normal",
-        summary: "Шукайте себе на фотографіях з нашої останньої зустрічі клубу.",
-        content: "Галерея поповнилася новими яскравими фотографіями з недільної ігротеки. Було зіграно понад 20 партій у різні стратегії! Дякуємо всім, хто завітав. Наступна зустріч планується через два тижні."
-    }
-];
-export const PRODUCTS = [
-    {
-        id: 1,
-        name: "Catan (Колонізатори)",
-        type: "strategy",
-        price: 1850,
-        oldPrice: 2200,
-        description: "Легендарна стратегія, де гравці колонізують острів Катан, видобуваючи ресурси та будуючи поселення.",
-        image: "https://slingi.md/sites/default/files/styles/product_full/public/image_0.jpg?itok=0y4pH_L_",
-        tags: ["ресурси", "торгівля", "острів"],
-        rating: 4.8,
-        players: "3-4",
-        playTime: "60-120 хв"
-    },
-    {
-        id: 2,
-        name: "Ticket to Ride: Europe",
-        type: "strategy",
-        price: 2100,
-        description: "Прокладайте залізничні маршрути через всю Європу. Прості правила та глибока стратегія.",
-        image: "https://gallu.com.ua/content/images/20/600x600l80br70/kvytok-na-poizd-yevropa-ticket-to-ride.-europe-74224712147711.webp",
-        tags: ["поїзди", "маршрути", "сім'я"],
-        rating: 4.9,
-        players: "2-5",
-        playTime: "30-60 хв"
-    },
-    {
-        id: 3,
-        name: "Уно (UNO)",
-        type: "card",
-        price: 250,
-        oldPrice: 300,
-        description: "Найвідоміша карткова гра у світі. Мета — першим позбутися всіх карт.",
-        image: "",
-        tags: ["швидка", "кольори", "сім'я"],
-        rating: 4.5,
-        players: "2-10",
-        playTime: "15-30 хв"
-    },
-    {
-        id: 4,
-        name: "Вибухові кошенята",
-        type: "card",
-        price: 850,
-        description: "Карткова версія російської рулетки з кошенятами, лазерами та козлами.",
-        image: "https://content1.rozetka.com.ua/goods/images/big/410396834.jpg",
-        tags: ["весело", "рулетка", "гумор"],
-        rating: 4.7,
-        players: "2-5",
-        playTime: "15 хв"
-    },
-    {
-        id: 5,
-        name: "Пандемія (Pandemic)",
-        type: "coop",
-        price: 1950,
-        description: "Кооперативна гра, де ви працюєте разом, щоб врятувати світ від чотирьох небезпечних хвороб.",
-        image: "",
-        tags: ["хвороби", "порятунок світу", "кооператив"],
-        rating: 4.8,
-        players: "2-4",
-        playTime: "45-60 хв"
-    },
-    {
-        id: 6,
-        name: "Gloomhaven (Похмура гавань)",
-        type: "coop",
-        price: 6500,
-        oldPrice: 7200,
-        description: "Масштабна кооперативна гра з тактичними боями та розвитком персонажів.",
-        image: "",
-        tags: ["рпг", "фентезі", "кампанія"],
-        rating: 5.0,
-        players: "1-4",
-        playTime: "60-120 хв"
-    },
-    {
-        id: 7,
-        name: "Codenames (Кодові імена)",
-        type: "party",
-        price: 950,
-        description: "Шпигунська гра на асоціації, де команди намагаються вгадати слова за підказками капітанів.",
-        image: "",
-        tags: ["слова", "асоціації", "шпигуни"],
-        rating: 4.9,
-        players: "2-8",
-        playTime: "15 хв"
-    },
-    {
-        id: 8,
-        name: "Еліас (Alias)",
-        type: "party",
-        price: 750,
-        oldPrice: 850,
-        description: "Класична гра на пояснення слів на час. Ідеально для великих компаній.",
-        image: "",
-        tags: ["пояснення", "час", "слова"],
-        rating: 4.6,
-        players: "4+",
-        playTime: "45-60 хв"
-    },
-    {
-        id: 9,
-        name: "Крила (Wingspan)",
-        type: "strategy",
-        price: 2600,
-        description: "Конкурентна гра про залучення птахів до своїх заповідників. Чудові ілюстрації.",
-        image: "",
-        tags: ["птахи", "красива", "ресурси"],
-        rating: 4.9,
-        players: "1-5",
-        playTime: "40-70 хв"
-    },
-    {
-        id: 10,
-        name: "Острів духів (Spirit Island)",
-        type: "coop",
-        price: 3800,
-        description: "Кооперативна гра, де ви граєте за духів природи, які захищають свій острів від колонізаторів.",
-        image: "",
-        tags: ["духи", "складна", "кооператив"],
-        rating: 4.8,
-        players: "1-4",
-        playTime: "90-120 хв"
-    }
-];
 export const GALLERY_ITEMS = [
-    {
-        id: 1,
-        image: "https://geekach.com.ua/content/uploads/images/nastolnaya-igra%281%29.jpg",
-        title: "Турнір з Catan 2025"
-    },
-    {
-        id: 2,
-        image: "https://geekach.com.ua/content/uploads/images/nastolnaya-igra%281%29.jpg",
-        title: "Розпаковка Gloomhaven"
-    },
-    {
-        id: 3,
-        image: "https://geekach.com.ua/content/uploads/images/nastolnaya-igra%281%29.jpg",
-        title: "Вечірка з Вибуховими кошенятами"
-    },
-    {
-        id: 4,
-        image: "https://geekach.com.ua/content/uploads/images/nastolnaya-igra%281%29.jpg",
-        title: "Клуб любителів Ticket to Ride"
-    },
-    {
-        id: 5,
-        image: "https://geekach.com.ua/content/uploads/images/nastolnaya-igra%281%29.jpg",
-        title: "Емоції від перемоги в Пандемію"
-    },
-    {
-        id: 6,
-        image: "https://geekach.com.ua/content/uploads/images/nastolnaya-igra%281%29.jpg",
-        title: "Дизайн компонентів Крила"
-    },
-    {
-        id: 7,
-        image: "https://geekach.com.ua/content/uploads/images/nastolnaya-igra%281%29.jpg",
-        title: "Корпоратив за настільними іграми"
-    },
-    {
-        id: 8,
-        image: "https://geekach.com.ua/content/uploads/images/nastolnaya-igra%281%29.jpg",
-        title: "Нові надходження на складах"
-    }
+    { id: 1, image: "https://geekach.com.ua/content/uploads/images/nastolnaya-igra%281%29.jpg", title: "Турнір з Catan 2025" },
+    { id: 2, image: "https://geekach.com.ua/content/uploads/images/nastolnaya-igra%281%29.jpg", title: "Розпаковка Gloomhaven" },
+    { id: 3, image: "https://geekach.com.ua/content/uploads/images/nastolnaya-igra%281%29.jpg", title: "Вечірка з Вибуховими кошенятами" },
+    { id: 4, image: "https://geekach.com.ua/content/uploads/images/nastolnaya-igra%281%29.jpg", title: "Клуб любителів Ticket to Ride" }
 ];

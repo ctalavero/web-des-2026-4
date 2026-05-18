@@ -3,9 +3,9 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: lab3_dicehaven
+    container_name: lab4_dicehaven
     ports:
-      - "8002:8002"        # порт 8002, щоб не конфліктувало з lab1
+      - "8003:8003"        # порт 8003, щоб не конфліктувало з іншими
     volumes:
       - .:/app             # монтуємо папку — зміни одразу видно без rebuild
     environment:

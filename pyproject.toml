@@ -5,5 +5,7 @@ description = "ЛР №2 — DOM & BOM (FastAPI бекенд)"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.111.0",
+    "passlib[bcrypt]>=1.7.4",
+    "pyjwt>=2.12.1",
     "uvicorn[standard]>=0.29.0",
 ]
