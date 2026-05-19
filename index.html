@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="uk">
+
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="DiceHaven — найкращий онлайн-магазин настільних ігор. Стратегії, карткові ігри, кооперативні та паті-ігри." />
+    <meta name="description"
+        content="DiceHaven — найкращий онлайн-магазин настільних ігор. Стратегії, карткові ігри, кооперативні та паті-ігри." />
     <title>DiceHaven 🎲 — Магазин настільних ігор</title>
 
     <!-- Google Fonts: Inter + JetBrains Mono (ті самі що в lab1) -->
@@ -11,14 +13,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
-        rel="stylesheet"
-    />
-    
+        rel="stylesheet" />
+
     <!-- Chart.js (Lab3) -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <link rel="stylesheet" href="css/style.css" />
 </head>
+
 <body>
 
     <!-- ============================================================
@@ -36,8 +38,8 @@
 
             <!-- Навігаційні посилання -->
             <nav class="topbar__nav" aria-label="Головна навігація">
-                <a href="#hero"    class="topbar__nav-link" data-section="hero">🔥 Акції</a>
-                <a href="#news"    class="topbar__nav-link" data-section="news">📰 Новини</a>
+                <a href="#hero" class="topbar__nav-link" data-section="hero">🔥 Акції</a>
+                <a href="#news" class="topbar__nav-link" data-section="news">📰 Новини</a>
                 <a href="#catalog" class="topbar__nav-link" data-section="catalog">🛍️ Каталог</a>
                 <a href="#gallery" class="topbar__nav-link" data-section="gallery">🖼️ Галерея</a>
             </nav>
@@ -48,35 +50,18 @@
                 <!-- Поле пошуку -->
                 <div class="search-box" id="search-box" role="search">
                     <span class="search-box__icon" aria-hidden="true">🔍</span>
-                    <input
-                        type="search"
-                        id="search-input"
-                        class="search-box__input"
-                        placeholder="Пошук ігор..."
-                        aria-label="Пошук товарів"
-                        autocomplete="off"
-                    />
+                    <input type="search" id="search-input" class="search-box__input" placeholder="Пошук ігор..."
+                        aria-label="Пошук товарів" autocomplete="off" />
                 </div>
 
                 <!-- Кнопка авторизації -->
-                <button
-                    class="btn btn--ghost"
-                    id="auth-btn"
-                    type="button"
-                    aria-label="Відкрити вікно авторизації"
-                    aria-haspopup="dialog"
-                >
+                <button class="btn btn--ghost" id="auth-btn" type="button" aria-label="Відкрити вікно авторизації"
+                    aria-haspopup="dialog">
                     👤 Увійти
                 </button>
 
                 <!-- Кнопка кошика з бейджем -->
-                <button
-                    class="cart-btn"
-                    id="cart-btn"
-                    type="button"
-                    aria-label="Відкрити кошик"
-                    aria-haspopup="true"
-                >
+                <button class="cart-btn" id="cart-btn" type="button" aria-label="Відкрити кошик" aria-haspopup="true">
                     <span class="cart-btn__icon">🛒</span>
                     <span class="cart-btn__badge" id="cart-badge" hidden>0</span>
                 </button>
@@ -89,14 +74,17 @@
          МОДАЛЬНЕ ВІКНО АВТОРИЗАЦІЇ / РЕЄСТРАЦІЇ
          Реалізовується у feat/navbar
     ============================================================ -->
-    <div class="modal-overlay" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" hidden>
+    <div class="modal-overlay" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title"
+        hidden>
         <div class="modal" id="auth-modal-box">
             <button class="modal__close" id="auth-modal-close" type="button" aria-label="Закрити">✕</button>
 
             <!-- Таби Вхід / Реєстрація -->
             <div class="auth-tabs" role="tablist" aria-label="Авторизація або реєстрація">
-                <button class="auth-tab auth-tab--active" id="tab-login"    role="tab" aria-selected="true"  aria-controls="panel-login"    type="button">Вхід</button>
-                <button class="auth-tab"                  id="tab-register" role="tab" aria-selected="false" aria-controls="panel-register" type="button">Реєстрація</button>
+                <button class="auth-tab auth-tab--active" id="tab-login" role="tab" aria-selected="true"
+                    aria-controls="panel-login" type="button">Вхід</button>
+                <button class="auth-tab" id="tab-register" role="tab" aria-selected="false"
+                    aria-controls="panel-register" type="button">Реєстрація</button>
             </div>
 
             <!-- Панель Вхід -->
@@ -105,15 +93,17 @@
                 <form class="auth-form" id="login-form" novalidate>
                     <!-- Загальна помилка логіну -->
                     <div class="form-alert form-alert--error" id="login-global-err" hidden></div>
-                    
+
                     <div class="form-field">
                         <label for="login-email" class="form-field__label">Логін</label>
-                        <input type="text" id="login-email" class="form-field__input" placeholder="Логін" autocomplete="username" required />
+                        <input type="text" id="login-email" class="form-field__input" placeholder="Логін"
+                            autocomplete="username" required />
                         <span class="form-field__error" id="login-email-err" role="alert"></span>
                     </div>
                     <div class="form-field">
                         <label for="login-password" class="form-field__label">Пароль</label>
-                        <input type="password" id="login-password" class="form-field__input" placeholder="Пароль" autocomplete="current-password" required />
+                        <input type="password" id="login-password" class="form-field__input" placeholder="Пароль"
+                            autocomplete="current-password" required />
                         <span class="form-field__error" id="login-pass-err" role="alert"></span>
                     </div>
                     <button type="submit" class="btn btn--primary btn--full">Увійти</button>
@@ -125,27 +115,35 @@
                 <h2 class="auth-panel__title">Реєстрація у DiceHaven</h2>
                 <form class="auth-form" id="register-form" novalidate>
                     <!-- Успішна реєстрація -->
-                    <div class="form-alert form-alert--success" id="register-global-success" hidden>Реєстрація успішна! Тепер ви можете увійти.</div>
+                    <div class="form-alert form-alert--success" id="register-global-success" hidden>Реєстрація успішна!
+                        Тепер ви можете увійти.</div>
                     <div class="form-alert form-alert--error" id="register-global-err" hidden></div>
 
                     <div class="form-field">
                         <label for="reg-name" class="form-field__label">Ім'я</label>
-                        <input type="text" id="reg-name" name="name" class="form-field__input" placeholder="Ваше ім'я" autocomplete="name" required minlength="2" />
+                        <input type="text" id="reg-name" name="name" class="form-field__input" placeholder="Ваше ім'я"
+                            autocomplete="name" required minlength="2" />
                         <span class="form-field__error" id="reg-name-err" role="alert"></span>
                     </div>
                     <div class="form-field">
                         <label for="reg-email" class="form-field__label">Логін</label>
-                        <input type="text" id="reg-email" name="email" class="form-field__input" placeholder="Ваш логін" autocomplete="username" required />
+                        <input type="text" id="reg-email" name="email" class="form-field__input" placeholder="Ваш логін"
+                            autocomplete="username" required />
                         <span class="form-field__error" id="reg-email-err" role="alert"></span>
                     </div>
                     <div class="form-field">
                         <label for="reg-password" class="form-field__label">Пароль</label>
-                        <input type="password" id="reg-password" name="password" class="form-field__input" placeholder="Мін. 8 символів, цифри та літери" autocomplete="new-password" required pattern="^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$" title="Пароль має містити щонайменше 8 символів, серед яких мінімум одна літера та одна цифра." />
+                        <input type="password" id="reg-password" name="password" class="form-field__input"
+                            placeholder="Мін. 8 символів, цифри та літери" autocomplete="new-password" required
+                            pattern="^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$"
+                            title="Пароль має містити щонайменше 8 символів, серед яких мінімум одна літера та одна цифра." />
                         <span class="form-field__error" id="reg-pass-err" role="alert"></span>
                     </div>
                     <div class="form-field">
                         <label for="reg-password-confirm" class="form-field__label">Повторіть пароль</label>
-                        <input type="password" id="reg-password-confirm" name="password_confirm" class="form-field__input" placeholder="Мін. 8 символів, цифри та літери" autocomplete="new-password" required />
+                        <input type="password" id="reg-password-confirm" name="password_confirm"
+                            class="form-field__input" placeholder="Мін. 8 символів, цифри та літери"
+                            autocomplete="new-password" required />
                         <span class="form-field__error" id="reg-pass-confirm-err" role="alert"></span>
                     </div>
                     <button type="submit" class="btn btn--primary btn--full">Зареєструватись</button>
@@ -161,7 +159,8 @@
     <aside class="cart-drawer" id="cart-drawer" aria-label="Кошик покупця" aria-hidden="true">
         <div class="cart-drawer__header">
             <h2 class="cart-drawer__title">🛒 Кошик</h2>
-            <button class="cart-drawer__close" id="cart-drawer-close" type="button" aria-label="Закрити кошик">✕</button>
+            <button class="cart-drawer__close" id="cart-drawer-close" type="button"
+                aria-label="Закрити кошик">✕</button>
         </div>
         <div class="cart-drawer__body" id="cart-body">
             <p class="cart-drawer__empty" id="cart-empty">Кошик порожній 🎲<br>Додайте ігри з каталогу!</p>
@@ -188,8 +187,10 @@
         <section class="section section--hero" id="hero" aria-label="Гарячі пропозиції">
             <div class="carousel" id="carousel" aria-roledescription="карусель" aria-label="Акційні пропозиції">
                 <div class="carousel__track" id="carousel-track"></div>
-                <button class="carousel__btn carousel__btn--prev" id="carousel-prev" type="button" aria-label="Попередній слайд">&#8592;</button>
-                <button class="carousel__btn carousel__btn--next" id="carousel-next" type="button" aria-label="Наступний слайд">&#8594;</button>
+                <button class="carousel__btn carousel__btn--prev" id="carousel-prev" type="button"
+                    aria-label="Попередній слайд">&#8592;</button>
+                <button class="carousel__btn carousel__btn--next" id="carousel-next" type="button"
+                    aria-label="Наступний слайд">&#8594;</button>
                 <div class="carousel__dots" id="carousel-dots" role="tablist" aria-label="Навігація по слайдах"></div>
             </div>
         </section>
@@ -208,11 +209,11 @@
                 <div class="catalog-controls">
                     <!-- Фільтри по категоріях -->
                     <div class="filter-bar" id="filter-bar" role="group" aria-label="Фільтр за категорією">
-                        <button class="filter-btn filter-btn--active" data-filter="all"       type="button">🎲 Усі</button>
-                        <button class="filter-btn" data-filter="strategy"  type="button">♟️ Стратегії</button>
-                        <button class="filter-btn" data-filter="card"      type="button">🃏 Карткові</button>
-                        <button class="filter-btn" data-filter="coop"      type="button">🤝 Кооперативні</button>
-                        <button class="filter-btn" data-filter="party"     type="button">🎉 Паті</button>
+                        <button class="filter-btn filter-btn--active" data-filter="all" type="button">🎲 Усі</button>
+                        <button class="filter-btn" data-filter="strategy" type="button">♟️ Стратегії</button>
+                        <button class="filter-btn" data-filter="card" type="button">🃏 Карткові</button>
+                        <button class="filter-btn" data-filter="coop" type="button">🤝 Кооперативні</button>
+                        <button class="filter-btn" data-filter="party" type="button">🎉 Паті</button>
                     </div>
 
                     <!-- Сортування -->
@@ -229,9 +230,11 @@
 
                     <!-- Ціновий діапазон -->
                     <div class="price-range" id="price-range" role="group" aria-label="Ціновий діапазон">
-                        <input type="number" id="price-min" class="price-range__input" placeholder="Від" min="0" aria-label="Мінімальна ціна" />
+                        <input type="number" id="price-min" class="price-range__input" placeholder="Від" min="0"
+                            aria-label="Мінімальна ціна" />
                         <span class="price-range__sep">—</span>
-                        <input type="number" id="price-max" class="price-range__input" placeholder="До" min="0" aria-label="Максимальна ціна" />
+                        <input type="number" id="price-max" class="price-range__input" placeholder="До" min="0"
+                            aria-label="Максимальна ціна" />
                         <button class="btn btn--ghost btn--sm" id="price-apply-btn" type="button">Застосувати</button>
                     </div>
                 </div>
@@ -256,14 +259,15 @@
                     <h2 class="section__title" id="analytics-title">📊 Аналітика каталогу</h2>
                     <p class="section__subtitle">Динамічні графіки на основі відфільтрованих товарів</p>
                 </div>
-                
+
                 <div class="analytics-layout">
                     <div class="chart-tabs" role="tablist">
-                        <button class="chart-tab active" data-chart="pie" type="button" role="tab">Кругова (Категорії)</button>
+                        <button class="chart-tab active" data-chart="pie" type="button" role="tab">Кругова
+                            (Категорії)</button>
                         <button class="chart-tab" data-chart="bar" type="button" role="tab">Гістограма (Ціни)</button>
                         <button class="chart-tab" data-chart="line" type="button" role="tab">Графік (Рейтинг)</button>
                     </div>
-                    
+
                     <div class="chart-container">
                         <canvas id="myChart"></canvas>
                     </div>
@@ -278,14 +282,15 @@
                     <h2 class="section__title" id="news-title">📰 Новини DiceHaven</h2>
                     <p class="section__subtitle">Слідкуйте за останніми оновленнями та акціями</p>
                 </div>
-                
+
                 <div class="news-layout" id="news-layout">
                     <!-- Сайдбар із заголовками -->
                     <aside class="news-sidebar">
                         <ul class="news-headlines" id="news-headlines" role="tablist"></ul>
-                        <button class="btn btn--ghost btn--full" id="news-load-more" type="button" style="margin-top: 1rem;">Показати більше</button>
+                        <button class="btn btn--ghost btn--full" id="news-load-more" type="button"
+                            style="margin-top: 1rem;">Показати більше</button>
                     </aside>
-                    
+
                     <!-- Область читання новини (Desktop) -->
                     <div class="news-content-area" id="news-content-area" role="tabpanel" aria-live="polite">
                         <div class="news-placeholder">Виберіть новину зліва для читання</div>
@@ -314,7 +319,7 @@
          FOOTER
     ============================================================ -->
     <footer class="page-footer">
-        <p>Лабораторна робота №4 · Филипчук Микола Миколайович · Група 211 · 2025/2026</p>
+        <p>Лабораторна робота №4 · Филипчук Микола Миколайович · Група 211 · 2026</p>
         <p class="page-footer__sub">🎲 DiceHaven — Магазин настільних ігор</p>
     </footer>
 
@@ -332,7 +337,7 @@
             </div>
             <div class="subscription-bar__actions">
                 <button class="btn btn--primary btn--sm" id="subscribe-yes-btn" type="button">✅ Підписатись</button>
-                <button class="btn btn--ghost btn--sm"   id="subscribe-no-btn"  type="button">❌ Ні, дякую</button>
+                <button class="btn btn--ghost btn--sm" id="subscribe-no-btn" type="button">❌ Ні, дякую</button>
             </div>
         </div>
     </div>
@@ -449,7 +454,7 @@
             </form>
         </div>
     </div>
-    
+
     <!-- Модалка CRUD Галереї (Адмін) -->
     <div class="modal-overlay" id="gallery-modal" hidden>
         <div class="modal">
@@ -470,4 +475,5 @@
     </div>
 
 </body>
+
 </html>
